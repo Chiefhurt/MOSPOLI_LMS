@@ -36,6 +36,12 @@ def semantic_router_search():
     query = payload.get("query")
     if not isinstance(query, str):
         return _json_error("Поле query обязательно.", 400)
+    query = query.strip()
+    if not query:
+        return _json_error("Запрос не может быть пустым.", 400)
+    query_max_length = load_semantic_router_config().query_max_length
+    if len(query) > query_max_length:
+        return _json_error(f"Запрос длиннее {query_max_length} символов.", 400)
 
     try:
         decision = _get_semantic_router_service().search(query, user_role=_current_role())
